@@ -1,51 +1,64 @@
 <!doctype html>
-<html lang="tr">
+<html lang="tr" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0d0e10">
+<meta name="theme-color" content="#000000">
 <title>SWEEZY — Profil Görseli</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <main class="wrap">
   <section class="panel">
-    <h1>PROFİL GÖRSELİ</h1>
-    <p class="sub">Fotoğraf, numara ve nick gir; ekran görüntüsünü indir.</p>
-    <label>Stil
+    <div class="toprow">
+      <h1 id="titleEl">PROFİL GÖRSELİ</h1>
+      <div class="tools">
+        <div class="seg" role="group" aria-label="Language">
+          <button type="button" id="langTr" class="segbtn active">TR</button>
+          <button type="button" id="langEn" class="segbtn">EN</button>
+        </div>
+        <button type="button" id="themeBtn" class="iconbtn" aria-label="Theme">
+          <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3L19 19M19 5l-1.7 1.7M6.7 17.3L5 19"/></svg>
+          <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 14.5A8.6 8.6 0 1 1 9.5 3.4a7 7 0 1 0 11.1 11.1z"/></svg>
+        </button>
+      </div>
+    </div>
+    <p class="sub" id="subEl">Fotoğraf, numara ve nick gir; ekran görüntüsünü anında indir.</p>
+    <label><span id="styleLbl">Stil</span>
       <select id="style">
         <option value="1">Stil 1</option>
         <option value="2">Stil 2</option>
         <option value="3">Stil 3</option>
       </select>
     </label>
-    <label>Numara <span class="opt">(boşluk, -, (, ), / geçerli)</span>
-      <input id="num" type="text" placeholder="+31 97010227286" autocomplete="off">
+    <label><span><span id="numLbl">Numara</span> <span class="opt" id="numHint">(boşluk, -, (, ), / geçerli)</span></span>
+      <input id="num" type="text" placeholder="+90 555 555 55 55" autocomplete="off">
     </label>
-    <label>Nick <span class="opt">(öneki stile göre değişir)</span>
-      <input id="name" type="text" placeholder="S Tier Carte¿" autocomplete="off">
+    <label><span><span id="nickLbl">Nick</span> <span class="opt" id="nickHint">(öneki stile göre değişir)</span></span>
+      <input id="name" type="text" placeholder="alex" autocomplete="off">
     </label>
-    <label>Profil fotoğrafı <span class="opt">(opsiyonel)</span>
+    <label><span><span id="photoLbl">Profil fotoğrafı</span> <span class="opt" id="optLbl">(opsiyonel)</span></span>
       <input id="photo" type="file" accept="image/*">
     </label>
-    <label>Kalite
+    <label><span id="qualityLbl">Kalite</span>
       <select id="quality">
-        <option value="1">Max</option>
-        <option value="0.75">Orta</option>
-        <option value="0.5">Düşük</option>
-        <option value="0.25">Çok Düşük</option>
+        <option id="qMax" value="1">Max</option>
+        <option id="qMid" value="0.75">Orta</option>
+        <option id="qLow" value="0.5">Düşük</option>
+        <option id="qVeryLow" value="0.25">Çok Düşük</option>
       </select>
     </label>
     <button id="dl" type="button" disabled>PNG İNDİR</button>
   </section>
   <section class="preview" id="previewWrap">
-    <div class="ph"><span>Yazmaya başla,<br>görsel burada çıkacak</span></div>
+    <div class="ph"><span id="phText">Yazmaya başla,
+görsel burada çıkacak</span></div>
     <canvas id="cv" width="582" height="1186" title="İndirmek için tıkla"></canvas>
   </section>
 </main>
-<script src="app.js?v=7"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>

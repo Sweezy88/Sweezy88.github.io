@@ -31,11 +31,63 @@
     }
   };
 
-  const DEFAULTS = {
-    '1': { num: '+31 97010227286', name: 'S Tier Carte¿' },
-    '2': { num: '+1 (709) 200-4412', name: 'Pandoranin Sikicisi' },
-    '3': { num: '+960 985-5158', name: 'zean' }
+  const I18N = {
+    tr: {
+      title: 'PROFİL GÖRSELİ',
+      sub: 'Fotoğraf, numara ve nick gir; ekran görüntüsünü anında indir.',
+      style: 'Stil',
+      number: 'Numara',
+      numberHint: '(boşluk, -, (, ), / geçerli)',
+      nick: 'Nick',
+      nickHint: '(öneki stile göre değişir)',
+      photo: 'Profil fotoğrafı',
+      optional: '(opsiyonel)',
+      quality: 'Kalite',
+      qMax: 'Max',
+      qMid: 'Orta',
+      qLow: 'Düşük',
+      qVeryLow: 'Çok Düşük',
+      download: 'PNG İNDİR',
+      ph: 'Yazmaya başla,\ngörsel burada çıkacak'
+    },
+    en: {
+      title: 'PROFILE IMAGE',
+      sub: 'Enter a photo, number and nick; download the screenshot instantly.',
+      style: 'Style',
+      number: 'Number',
+      numberHint: '(spaces, -, (, ), / allowed)',
+      nick: 'Nick',
+      nickHint: '(prefix varies by style)',
+      photo: 'Profile photo',
+      optional: '(optional)',
+      quality: 'Quality',
+      qMax: 'Max',
+      qMid: 'Medium',
+      qLow: 'Low',
+      qVeryLow: 'Very Low',
+      download: 'DOWNLOAD PNG',
+      ph: 'Start typing,\nimage will appear here'
+    }
   };
+
+  const I18N_TARGETS = [
+    ['titleEl', 'title'],
+    ['subEl', 'sub'],
+    ['styleLbl', 'style'],
+    ['numLbl', 'number'],
+    ['numHint', 'numberHint'],
+    ['nickLbl', 'nick'],
+    ['nickHint', 'nickHint'],
+    ['photoLbl', 'photo'],
+    ['optLbl', 'optional'],
+    ['qualityLbl', 'quality'],
+    ['qMax', 'qMax'],
+    ['qMid', 'qMid'],
+    ['qLow', 'qLow'],
+    ['qVeryLow', 'qVeryLow'],
+    ['dl', 'download'],
+    ['phText', 'ph']
+  ];
 
   const styleInput = document.getElementById('style');
   const numInput = document.getElementById('num');
@@ -44,6 +96,9 @@
   const qualityInput = document.getElementById('quality');
   const dlButton = document.getElementById('dl');
   const previewWrap = document.getElementById('previewWrap');
+  const langTrBtn = document.getElementById('langTr');
+  const langEnBtn = document.getElementById('langEn');
+  const themeBtn = document.getElementById('themeBtn');
 
   let photo = null;
   const baseImages = {};
@@ -117,13 +172,6 @@
     cv.style.cursor = show ? 'pointer' : 'default';
   }
 
-  function updatePlaceholders() {
-    const d = DEFAULTS[styleInput.value];
-    if (!d) return;
-    numInput.placeholder = d.num;
-    nameInput.placeholder = d.name;
-  }
-
   function render() {
     const key = styleInput.value;
     const st = STYLES[key] || STYLES['1'];
@@ -190,10 +238,33 @@
     }, 'image/png');
   }
 
-  styleInput.addEventListener('change', function () {
-    updatePlaceholders();
-    render();
-  });
+  function applyLang(lang) {
+    const dict = I18N[lang] || I18N.tr;
+    I18N_TARGETS.forEach(function (pair) {
+      const el = document.getElementById(pair[0]);
+      if (el) el.textContent = dict[pair[1]];
+    });
+    document.documentElement.lang = lang;
+    if (langTrBtn) langTrBtn.classList.toggle('active', lang === 'tr');
+    if (langEnBtn) langEnBtn.classList.toggle('active', lang === 'en');
+    try { localStorage.setItem('pgt-lang', lang); } catch (e) {}
+  }
+
+  function applyTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    try { localStorage.setItem('pgt-theme', theme); } catch (e) {}
+  }
+
+  function getPref(key, fallback) {
+    try {
+      const v = localStorage.getItem(key);
+      return v || fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  styleInput.addEventListener('change', render);
   numInput.addEventListener('input', function () {
     updatePreview();
     render();
@@ -224,10 +295,19 @@
   dlButton.addEventListener('click', downloadPNG);
   cv.addEventListener('click', downloadPNG);
 
+  if (langTrBtn) langTrBtn.addEventListener('click', function () { applyLang('tr'); });
+  if (langEnBtn) langEnBtn.addEventListener('click', function () { applyLang('en'); });
+  if (themeBtn) themeBtn.addEventListener('click', function () {
+    const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+    applyTheme(next);
+  });
+
+  applyLang(getPref('pgt-lang', 'tr'));
+  applyTheme(getPref('pgt-theme', 'dark'));
+
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(render);
   }
-  updatePlaceholders();
   updatePreview();
   render();
 })();
