@@ -133,7 +133,7 @@ canvas {
   height: auto;
   border-radius: 24px;
   background: #0b141a;
-  box-shadow: 0 34px 90px rgba(0, 0, 0, .65), 0 0 0 1px var(--line);
+  box-shadow: 0 34px 90px rgba(0, 0, 0, .65);
 }
 
 @media (max-width: 780px) {
