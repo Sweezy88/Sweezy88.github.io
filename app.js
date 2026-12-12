@@ -1,27 +1,52 @@
 (function () {
   const cv = document.getElementById('cv');
   const ctx = cv.getContext('2d');
-  const W = cv.width;
-  const H = cv.height;
 
-  const BG = '#0a1014';
-  const PRIMARY = '#e9edef';
-  const SECONDARY = '#8e9498';
   const FONT = 'Roboto, Arial, sans-serif';
-  const CENTER_X = 291;
 
+  const STYLES = {
+    '1': {
+      w: 582, h: 1186, base: 'base.jpg',
+      avatar: { cx: 290.5, cy: 155, r: 109 },
+      cover: { dx: 54, dy: 274, dw: 474, dh: 126, sx: 54, sy: 702, sw: 474, sh: 96 },
+      number: { weight: '700', size: 48, color: '#e9edef', baseline: 322, centerX: 291 },
+      nick: { prefix: '~ ', weight: '400', size: 38, color: '#8e9498', baseline: 380, centerX: 291 }
+    },
+    '2': {
+      w: 591, h: 1280, base: 'style2.jpg',
+      avatar: { cx: 295, cy: 271, r: 86 },
+      cover: { dx: 86, dy: 376, dw: 419, dh: 86, sx: 86, sy: 110, sw: 419, sh: 72 },
+      number: { weight: '700', size: 44, color: '#000000', baseline: 415, centerX: 295 },
+      nick: { prefix: '~', weight: '400', size: 25, color: '#6b6b6b', baseline: 451, centerX: 295 }
+    },
+    '3': {
+      w: 582, h: 1154, base: 'style3.jpg',
+      avatar: { cx: 290.5, cy: 233.5, r: 109 },
+      cover: { dx: 110, dy: 368, dw: 362, dh: 90, sx: 110, sy: 1035, sw: 362, sh: 72 },
+      number: { weight: '400', size: 37, color: '#8e9498', baseline: 450, centerX: 291 },
+      nick: { prefix: '', weight: '700', size: 47, color: '#e9edef', baseline: 400, centerX: 291 }
+    }
+  };
+
+  const styleInput = document.getElementById('style');
   const numInput = document.getElementById('num');
   const nameInput = document.getElementById('name');
   const photoInput = document.getElementById('photo');
   const dlButton = document.getElementById('dl');
 
-  const base = new Image();
-  let baseLoaded = false;
   let photo = null;
+  const baseImages = {};
+
+  Object.keys(STYLES).forEach(function (key) {
+    const img = new Image();
+    img.onload = function () { render(); };
+    img.src = STYLES[key].base;
+    baseImages[key] = img;
+  });
 
   function fitFont(weight, size, text, maxWidth) {
     let s = size;
-    while (s > 14) {
+    while (s > 12) {
       ctx.font = weight + ' ' + s + 'px ' + FONT;
       if (ctx.measureText(text).width <= maxWidth) break;
       s -= 1;
@@ -29,59 +54,53 @@
     return weight + ' ' + s + 'px ' + FONT;
   }
 
-  function coverTextZone() {
-    ctx.save();
-    try { ctx.filter = 'blur(1px)'; } catch (e) {}
-    ctx.drawImage(base, 54, 702, 474, 96, 54, 274, 474, 126);
-    ctx.restore();
-  }
-
-  function drawAvatarPhoto() {
-    const cx = 290.5;
-    const cy = 155;
-    const r = 109;
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.closePath();
-    ctx.clip();
-    const ratio = Math.max((r * 2) / photo.width, (r * 2) / photo.height);
-    const w = photo.width * ratio;
-    const h = photo.height * ratio;
-    ctx.drawImage(photo, cx - w / 2, cy - h / 2, w, h);
-    ctx.restore();
-  }
-
-  function drawText(text, weight, size, color, x, baseline, maxWidth) {
-    ctx.fillStyle = color;
+  function drawText(text, cfg, maxWidth) {
+    ctx.fillStyle = cfg.color;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
-    ctx.font = fitFont(weight, size, text, maxWidth);
-    ctx.fillText(text, x, baseline);
+    ctx.font = fitFont(cfg.weight, cfg.size, text, maxWidth);
+    ctx.fillText(text, cfg.centerX, cfg.baseline);
   }
 
   function render() {
-    ctx.clearRect(0, 0, W, H);
-    if (baseLoaded) {
-      ctx.drawImage(base, 0, 0, W, H);
-      coverTextZone();
-    } else {
-      ctx.fillStyle = BG;
-      ctx.fillRect(0, 0, W, H);
+    const st = STYLES[styleInput.value] || STYLES['1'];
+    if (cv.width !== st.w || cv.height !== st.h) {
+      cv.width = st.w;
+      cv.height = st.h;
     }
 
-    if (photo) drawAvatarPhoto();
+    ctx.clearRect(0, 0, st.w, st.h);
+    const base = baseImages[styleInput.value];
+    const baseReady = base && base.complete && base.naturalWidth > 0;
 
-    drawText(numInput.value, '700', 48, PRIMARY, CENTER_X, 322, 474);
-    drawText('~ ' + nameInput.value, '400', 38, SECONDARY, CENTER_X, 380, 474);
+    if (baseReady) {
+      ctx.drawImage(base, 0, 0, st.w, st.h);
+      const c = st.cover;
+      ctx.save();
+      try { ctx.filter = 'blur(1px)'; } catch (e) {}
+      ctx.drawImage(base, c.sx, c.sy, c.sw, c.sh, c.dx, c.dy, c.dw, c.dh);
+      ctx.restore();
+    }
+
+    if (photo) {
+      const a = st.avatar;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(a.cx, a.cy, a.r, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.clip();
+      const ratio = Math.max((a.r * 2) / photo.width, (a.r * 2) / photo.height);
+      const w = photo.width * ratio;
+      const h = photo.height * ratio;
+      ctx.drawImage(photo, a.cx - w / 2, a.cy - h / 2, w, h);
+      ctx.restore();
+    }
+
+    drawText(numInput.value, st.number, st.cover.dw);
+    drawText(st.nick.prefix + nameInput.value, st.nick, st.cover.dw);
   }
 
-  base.onload = function () {
-    baseLoaded = true;
-    render();
-  };
-  base.src = 'base.jpg';
-
+  styleInput.addEventListener('change', render);
   numInput.addEventListener('input', render);
   nameInput.addEventListener('input', render);
 
