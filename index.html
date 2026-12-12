@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d0e10">
+<title>SWEEZY — Profil Görseli</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wrap">
+  <section class="panel">
+    <h1>PROFİL GÖRSELİ</h1>
+    <p class="sub">Numara ve nick gir, ekran görüntüsü olarak indir.</p>
+    <label>Numara
+      <input id="num" type="tel" placeholder="+90 5xx xxx xx xx" value="+90 555 000 00 00" autocomplete="off">
+    </label>
+    <label>Nick
+      <input id="name" type="text" placeholder="Nick" value="Sweezy" autocomplete="off">
+    </label>
+    <label>Profil fotoğrafı <span class="opt">(opsiyonel)</span>
+      <input id="photo" type="file" accept="image/*">
+    </label>
+    <div class="row">
+      <label>Sıra
+        <select id="order">
+          <option value="numtop">Numara üstte</option>
+          <option value="nametop">İsim üstte</option>
+        </select>
+      </label>
+      <label>Saat
+        <input id="clock" type="text" maxlength="5" inputmode="numeric" autocomplete="off">
+      </label>
+    </div>
+    <button id="dl" type="button">PNG İNDİR</button>
+  </section>
+  <section class="preview">
+    <canvas id="cv" width="1080" height="2160"></canvas>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
