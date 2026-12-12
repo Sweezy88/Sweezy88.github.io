@@ -6,23 +6,23 @@
 
   const STYLES = {
     '1': {
-      w: 582, h: 1186, base: 'base.jpg',
+      w: 582, h: 1186, base: 'base.jpg', fill: '#0a1014',
       avatar: { cx: 290.5, cy: 155, r: 109 },
-      cover: { dx: 54, dy: 274, dw: 474, dh: 126, sx: 54, sy: 702, sw: 474, sh: 96 },
+      cover: { dx: 54, dy: 274, dw: 474, dh: 126 },
       number: { weight: '700', size: 48, color: '#e9edef', baseline: 322, centerX: 291 },
       nick: { prefix: '~ ', weight: '400', size: 38, color: '#8e9498', baseline: 380, centerX: 291 }
     },
     '2': {
-      w: 591, h: 1280, base: 'style2.jpg',
+      w: 591, h: 1280, base: 'style2.jpg', fill: '#f4f4f4',
       avatar: { cx: 295, cy: 271, r: 86 },
-      cover: { dx: 86, dy: 376, dw: 419, dh: 86, sx: 86, sy: 110, sw: 419, sh: 72 },
+      cover: { dx: 86, dy: 376, dw: 419, dh: 86 },
       number: { weight: '700', size: 44, color: '#000000', baseline: 415, centerX: 295 },
       nick: { prefix: '~', weight: '400', size: 25, color: '#6b6b6b', baseline: 451, centerX: 295 }
     },
     '3': {
-      w: 582, h: 1154, base: 'style3.jpg',
+      w: 582, h: 1154, base: 'style3.jpg', fill: '#0a1014',
       avatar: { cx: 290.5, cy: 233.5, r: 109 },
-      cover: { dx: 110, dy: 368, dw: 362, dh: 90, sx: 110, sy: 1035, sw: 362, sh: 72 },
+      cover: { dx: 110, dy: 368, dw: 362, dh: 90 },
       number: { weight: '400', size: 37, color: '#8e9498', baseline: 450, centerX: 291 },
       nick: { prefix: '', weight: '700', size: 47, color: '#e9edef', baseline: 400, centerX: 291 }
     }
@@ -63,23 +63,26 @@
   }
 
   function render() {
-    const st = STYLES[styleInput.value] || STYLES['1'];
+    const key = styleInput.value;
+    const st = STYLES[key] || STYLES['1'];
     if (cv.width !== st.w || cv.height !== st.h) {
       cv.width = st.w;
       cv.height = st.h;
     }
 
     ctx.clearRect(0, 0, st.w, st.h);
-    const base = baseImages[styleInput.value];
+    const base = baseImages[key];
     const baseReady = base && base.complete && base.naturalWidth > 0;
 
     if (baseReady) {
       ctx.drawImage(base, 0, 0, st.w, st.h);
+      if (key === '1') {
+        ctx.fillStyle = st.fill;
+        ctx.fillRect(579, 0, 3, st.h);
+      }
       const c = st.cover;
-      ctx.save();
-      try { ctx.filter = 'blur(1px)'; } catch (e) {}
-      ctx.drawImage(base, c.sx, c.sy, c.sw, c.sh, c.dx, c.dy, c.dw, c.dh);
-      ctx.restore();
+      ctx.fillStyle = st.fill;
+      ctx.fillRect(c.dx, c.dy, c.dw, c.dh);
     }
 
     if (photo) {
