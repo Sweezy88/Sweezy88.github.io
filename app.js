@@ -31,11 +31,19 @@
     }
   };
 
+  const DEFAULTS = {
+    '1': { num: '+31 97010227286', name: 'S Tier Carte¿' },
+    '2': { num: '+1 (709) 200-4412', name: 'Pandoranin Sikicisi' },
+    '3': { num: '+960 985-5158', name: 'zean' }
+  };
+
   const styleInput = document.getElementById('style');
   const numInput = document.getElementById('num');
   const nameInput = document.getElementById('name');
   const photoInput = document.getElementById('photo');
+  const qualityInput = document.getElementById('quality');
   const dlButton = document.getElementById('dl');
+  const previewWrap = document.getElementById('previewWrap');
 
   let photo = null;
   const baseImages = {};
@@ -98,6 +106,24 @@
     featherStrip(base, c.dx + c.dw, c.dy, f.r, c.dh, c.dx + c.dw, c.dy, false, true);
   }
 
+  function isShown() {
+    return numInput.value.trim() !== '' || nameInput.value.trim() !== '' || photo !== null;
+  }
+
+  function updatePreview() {
+    const show = isShown();
+    previewWrap.classList.toggle('show', show);
+    dlButton.disabled = !show;
+    cv.style.cursor = show ? 'pointer' : 'default';
+  }
+
+  function updatePlaceholders() {
+    const d = DEFAULTS[styleInput.value];
+    if (!d) return;
+    numInput.placeholder = d.num;
+    nameInput.placeholder = d.name;
+  }
+
   function render() {
     const key = styleInput.value;
     const st = STYLES[key] || STYLES['1'];
@@ -137,28 +163,22 @@
     drawText(st.nick.prefix + nameInput.value, st.nick, st.cover.dw);
   }
 
-  styleInput.addEventListener('change', render);
-  numInput.addEventListener('input', render);
-  nameInput.addEventListener('input', render);
-
-  photoInput.addEventListener('change', function () {
-    const file = photoInput.files && photoInput.files[0];
-    if (!file) {
-      photo = null;
-      render();
-      return;
+  function downloadPNG() {
+    if (!isShown()) return;
+    const scale = parseFloat(qualityInput.value || '1') || 1;
+    let out = cv;
+    if (scale !== 1) {
+      const oc = document.createElement('canvas');
+      oc.width = Math.max(1, Math.round(cv.width * scale));
+      oc.height = Math.max(1, Math.round(cv.height * scale));
+      const octx = oc.getContext('2d');
+      octx.imageSmoothingEnabled = true;
+      octx.imageSmoothingQuality = 'high';
+      octx.drawImage(cv, 0, 0, oc.width, oc.height);
+      out = oc;
     }
-    const img = new Image();
-    img.onload = function () {
-      photo = img;
-      render();
-      URL.revokeObjectURL(img.src);
-    };
-    img.src = URL.createObjectURL(file);
-  });
-
-  dlButton.addEventListener('click', function () {
-    cv.toBlob(function (blob) {
+    out.toBlob(function (blob) {
+      if (!blob) return;
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -166,12 +186,48 @@
       document.body.appendChild(a);
       a.click();
       a.remove();
-      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
     }, 'image/png');
+  }
+
+  styleInput.addEventListener('change', function () {
+    updatePlaceholders();
+    render();
   });
+  numInput.addEventListener('input', function () {
+    updatePreview();
+    render();
+  });
+  nameInput.addEventListener('input', function () {
+    updatePreview();
+    render();
+  });
+
+  photoInput.addEventListener('change', function () {
+    const file = photoInput.files && photoInput.files[0];
+    if (!file) {
+      photo = null;
+      updatePreview();
+      render();
+      return;
+    }
+    const img = new Image();
+    img.onload = function () {
+      photo = img;
+      updatePreview();
+      render();
+      URL.revokeObjectURL(img.src);
+    };
+    img.src = URL.createObjectURL(file);
+  });
+
+  dlButton.addEventListener('click', downloadPNG);
+  cv.addEventListener('click', downloadPNG);
 
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(render);
   }
+  updatePlaceholders();
+  updatePreview();
   render();
 })();
