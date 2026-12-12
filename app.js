@@ -8,24 +8,24 @@
     '1': {
       w: 582, h: 1186, base: 'base.jpg',
       avatar: { cx: 290.5, cy: 155, r: 109 },
-      cover: { dx: 54, dy: 274, dw: 474, dh: 126, psx: 54, psy: 700, psw: 474, psh: 96 },
-      feather: { t: 8, r: 18, b: 14, l: 18 },
+      cover: { dx: 54, dy: 274, dw: 474, dh: 126 },
+      feather: { l: 18, r: 18 },
       number: { weight: '700', size: 48, color: '#e9edef', baseline: 322, centerX: 291 },
       nick: { prefix: '~ ', weight: '400', size: 38, color: '#8e9498', baseline: 380, centerX: 291 }
     },
     '2': {
       w: 591, h: 1280, base: 'style2.jpg',
       avatar: { cx: 295, cy: 271, r: 86 },
-      cover: { dx: 86, dy: 376, dw: 419, dh: 86, psx: 86, psy: 110, psw: 419, psh: 72 },
-      feather: { t: 14, r: 18, b: 16, l: 18 },
+      cover: { dx: 86, dy: 376, dw: 419, dh: 86 },
+      feather: { l: 18, r: 18 },
       number: { weight: '700', size: 44, color: '#000000', baseline: 415, centerX: 295 },
       nick: { prefix: '~', weight: '400', size: 25, color: '#6b6b6b', baseline: 451, centerX: 295 }
     },
     '3': {
       w: 582, h: 1154, base: 'style3.jpg',
       avatar: { cx: 290.5, cy: 233.5, r: 109 },
-      cover: { dx: 110, dy: 368, dw: 362, dh: 90, psx: 110, psy: 1035, psw: 362, psh: 72 },
-      feather: { t: 16, r: 18, b: 16, l: 18 },
+      cover: { dx: 110, dy: 368, dw: 362, dh: 90 },
+      feather: { l: 18, r: 18 },
       number: { weight: '400', size: 37, color: '#8e9498', baseline: 450, centerX: 291 },
       nick: { prefix: '', weight: '700', size: 47, color: '#e9edef', baseline: 400, centerX: 291 }
     }
@@ -91,9 +91,9 @@
   function coverText(st, base) {
     const c = st.cover;
     const f = st.feather;
-    ctx.drawImage(base, c.psx, c.psy, c.psw, c.psh, c.dx, c.dy, c.dw, c.dh);
-    featherStrip(base, c.dx, c.dy - f.t, c.dw, f.t, c.dx, c.dy - f.t, true, false);
-    featherStrip(base, c.dx, c.dy + c.dh, c.dw, f.b, c.dx, c.dy + c.dh, true, true);
+    const mid = c.dy + (c.dh >> 1);
+    ctx.drawImage(base, c.dx, c.dy - 1, c.dw, 1, c.dx, c.dy, c.dw, mid - c.dy);
+    ctx.drawImage(base, c.dx, c.dy + c.dh, c.dw, 1, c.dx, mid, c.dw, c.dy + c.dh - mid);
     featherStrip(base, c.dx - f.l, c.dy, f.l, c.dh, c.dx - f.l, c.dy, false, false);
     featherStrip(base, c.dx + c.dw, c.dy, f.r, c.dh, c.dx + c.dw, c.dy, false, true);
   }
